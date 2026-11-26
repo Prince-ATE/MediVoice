@@ -81,7 +81,7 @@ FACTS = {
     "guide_designation": "Associate Data Engineer, ITTSTAR",
     "guide_address": "Hebbal, Bengaluru, Karnataka",
     "year": "2026",
-    "github": "https://github.com/<your-username>/MediVoice",
+    "github": "https://github.com/Prince-ATE/MediVoice",
     "tests_total": len(_tests) or 46,
     "tests_passed": sum(1 for t in _tests if t[2] == "Pass") if _tests else 46,
     "loc_rows": _loc_rows,

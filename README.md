@@ -48,7 +48,7 @@ Each AI stage uses a **provider**, so it can run locally or in the cloud:
 
 ### macOS / Linux
 ```bash
-git clone https://github.com/<your-username>/MediVoice.git
+git clone https://github.com/Prince-ATE/MediVoice.git
 cd MediVoice
 python3 -m venv .venv
 source .venv/bin/activate
@@ -60,7 +60,7 @@ python run.py
 
 ### Windows (PowerShell)
 ```powershell
-git clone https://github.com/<your-username>/MediVoice.git
+git clone https://github.com/Prince-ATE/MediVoice.git
 cd MediVoice
 py -m venv .venv
 .venv\Scripts\Activate.ps1
