@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Audit trail{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0"><i class="bi bi-list-check me-2"></i>Audit trail</h1>
+  <form method="get" class="d-flex gap-2">
+    <select class="form-select form-select-sm" name="action" aria-label="Filter by action">
+      <option value="">All actions</option>
+      {% for a in actions %}<option {% if selected == a %}selected{% endif %}>{{ a }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-sm btn-primary">Filter</button>
+  </form>
+</div>
+<p class="small text-muted">The audit log is append-only: database triggers reject any UPDATE or DELETE on this table.</p>
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle mb-0">
+      <thead class="table-light"><tr><th>#</th><th>Time</th><th>User</th><th>Action</th><th>Object</th><th>IP address</th><th>Details</th></tr></thead>
+      <tbody>
+      {% for l in logs %}
+        <tr>
+          <td class="text-muted">{{ l.log_id }}</td><td class="small text-nowrap">{{ l.logged_at|local }}</td>
+          <td class="small">{{ l.full_name or '—' }}</td>
+          <td><span class="badge text-bg-{{ 'danger' if 'FAIL' in l.action or 'DENIED' in l.action or 'LOCK' in l.action else 'light' }}">{{ l.action }}</span></td>
+          <td class="small">{{ l.entity_type or '' }} {{ l.entity_id or '' }}</td>
+          <td class="small">{{ l.ip_address }}</td><td class="small">{{ l.details or '' }}</td>
+        </tr>
+      {% else %}<tr><td colspan="7" class="text-center text-muted py-4">No entries.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

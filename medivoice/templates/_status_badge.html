@@ -1,0 +1,2 @@
+{% set colours = {'COMPLETED': 'success', 'ERROR': 'danger', 'PENDING': 'secondary'} %}
+<span class="badge rounded-pill text-bg-{{ colours.get(r.status, 'warning') }}">{{ r.status|title }}</span>{% if r.is_reviewed %} <i class="bi bi-patch-check-fill text-success" title="Reviewed by doctor"></i>{% endif %}

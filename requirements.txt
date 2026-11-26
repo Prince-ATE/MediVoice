@@ -1,0 +1,11 @@
+# MediVoice - core dependencies (runs fully offline after the first model download)
+Flask==3.1.3
+Flask-WTF==1.2.2
+python-dotenv==1.2.4
+faster-whisper==1.2.1
+av>=14,<16          # audio decoding for Whisper (newer PyAV is not yet supported by faster-whisper)
+fpdf2==2.9.0
+cryptography==50.0.2
+
+# testing
+pytest==9.2.0

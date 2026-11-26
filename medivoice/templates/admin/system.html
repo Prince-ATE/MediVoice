@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}System settings{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3"><i class="bi bi-gear me-2"></i>System settings</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Active configuration</div>
+      <table class="table mb-0">
+        <tbody>
+        {% for k, v in settings.items() %}<tr><th class="small">{{ k }}</th><td><code>{{ v }}</code></td></tr>{% endfor %}
+        <tr><th class="small">DATABASE</th><td><code>{{ db_path }}</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">AI providers</div>
+      <div class="card-body small">
+        <p>Each AI stage can run locally (default, no internet or cloud account needed) or on a cloud service.
+           Change the values in the <code>.env</code> file and restart the server.</p>
+        <table class="table table-sm">
+          <thead><tr><th>Stage</th><th>Local</th><th>Cloud</th></tr></thead>
+          <tbody>
+            <tr><td>Transcription</td><td><code>whisper</code></td><td><code>aws</code></td></tr>
+            <tr><td>Translation</td><td><code>whisper</code></td><td><code>aws</code></td></tr>
+            <tr><td>Medical NLP</td><td><code>local</code></td><td><code>aws</code></td></tr>
+            <tr><td>Report</td><td><code>template</code></td><td><code>claude</code>, <code>bedrock</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

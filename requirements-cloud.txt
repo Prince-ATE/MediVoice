@@ -1,0 +1,4 @@
+# Optional: only needed if you switch a provider to aws / claude / bedrock in .env
+-r requirements.txt
+boto3>=1.35
+anthropic>=1.0

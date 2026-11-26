@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ c.patient_id }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <a class="small text-decoration-none" href="{{ url_for('reports.history') }}"><i class="bi bi-arrow-left"></i> All reports</a>
+    <h1 class="h4 mb-0 mt-1">Consultation {{ c.patient_id }}
+      {% set r = c %}{% include "_status_badge.html" %}</h1>
+    <div class="text-muted small">{{ c.original_filename }} &middot; uploaded {{ c.uploaded_at|local }} by {{ c.doctor_name }}
+      {% if c.duration_seconds %}&middot; {{ c.duration_seconds|duration }} audio{% endif %}</div>
+  </div>
+  {% if c.report %}
+  <div class="btn-toolbar gap-2">
+    <a class="btn btn-primary" href="{{ url_for('reports.download_pdf', audio_id=c.audio_id) }}"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('reports.download_json', audio_id=c.audio_id) }}"><i class="bi bi-filetype-json me-1"></i>JSON</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('reports.download_html', audio_id=c.audio_id) }}"><i class="bi bi-filetype-html me-1"></i>HTML</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('reports.print_view', audio_id=c.audio_id) }}" target="_blank"><i class="bi bi-printer me-1"></i>Print</a>
+    {% if not c.is_reviewed %}
+    <form method="post" action="{{ url_for('reports.review', audio_id=c.audio_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-success"><i class="bi bi-patch-check me-1"></i>Mark reviewed</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% if c.status not in ('COMPLETED',) %}
+<div class="card shadow-sm border-0 mb-4" id="tracker" data-status-url="{{ url_for('consultations.status', audio_id=c.audio_id) }}"
+     data-status="{{ c.status }}">
+  <div class="card-body">
+    <h2 class="h6 text-uppercase text-muted mb-3">Processing pipeline</h2>
+    <div class="mv-stages">
+      {% set labels = {'transcribe': ('Transcription', 'bi-soundwave', 'Hindi speech to text'),
+                       'translate': ('Translation', 'bi-translate', 'Hindi to English'),
+                       'analyse': ('Medical analysis', 'bi-upc-scan', 'ICD-10 / RxNorm / PHI'),
+                       'report': ('Report generation', 'bi-file-earmark-medical', 'Structured report')} %}
+      {% for s in stages %}
+      <div class="mv-stage" data-stage="{{ s }}">
+        <div class="mv-stage-icon"><i class="bi {{ labels[s][1] }}"></i></div>
+        <div class="fw-semibold">{{ labels[s][0] }}</div>
+        <div class="small text-muted">{{ labels[s][2] }}</div>
+        <div class="small mv-stage-state">waiting</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mt-3 small" id="trackerMessage">
+      {% if c.status == 'ERROR' %}<span class="text-danger"><i class="bi bi-x-octagon me-1"></i>{{ c.error_message }}</span>
+      {% else %}<span class="spinner-border spinner-border-sm me-2"></span>Processing... speech recognition runs on this computer and can take a few minutes for long recordings.{% endif %}
+    </div>
+    {% if c.status == 'ERROR' %}
+    <form method="post" action="{{ url_for('consultations.retry', audio_id=c.audio_id) }}" class="mt-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-warning"><i class="bi bi-arrow-repeat me-1"></i>Retry processing</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if c.report %}
+<ul class="nav nav-tabs" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#t-report" type="button"><i class="bi bi-file-earmark-medical me-1"></i>Medical report</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-transcript" type="button"><i class="bi bi-soundwave me-1"></i>Transcript</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-entities" type="button"><i class="bi bi-upc-scan me-1"></i>Coded entities <span class="badge text-bg-secondary">{{ c.entities|length }}</span></button></li>
+</ul>
+<div class="tab-content bg-white border border-top-0 rounded-bottom shadow-sm p-4 mb-4">
+  <div class="tab-pane fade show active" id="t-report">
+    {% include "_report_body.html" %}
+  </div>
+  <div class="tab-pane fade" id="t-transcript">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <h3 class="h6">Original transcript <span class="badge text-bg-light">{{ c.transcript_engine }}</span></h3>
+        <div class="mv-transcript" lang="hi">{{ c.transcript_text }}</div>
+      </div>
+      <div class="col-lg-6">
+        <h3 class="h6">English translation <span class="badge text-bg-light">{{ c.translation_engine }}</span></h3>
+        <div class="mv-transcript">{{ c.translated_text }}</div>
+      </div>
+      <div class="col-12">
+        <h3 class="h6">De-identified text (PHI masked) <span class="badge text-bg-light">{{ c.phi_count }} PHI item(s)</span></h3>
+        <div class="mv-transcript">{{ c.masked_text }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-pane fade" id="t-entities">
+    <p class="small text-muted">Engine: {{ c.analysis_engine }} &middot; report generator: {{ c.generator }} &middot; total processing {{ c.processing_seconds|duration }}</p>
+    <div class="table-responsive">
+      <table class="table table-sm table-striped align-middle">
+        <thead><tr><th>Category</th><th>Text</th><th>Code system</th><th>Code</th><th>Description</th><th>Attributes</th><th>Confidence</th></tr></thead>
+        <tbody>
+        {% for e in c.entities %}
+          <tr>
+            <td><span class="badge mv-cat-{{ e.category|lower }}">{{ e.category }}</span></td>
+            <td>{{ e.entity_text }}{% if e.is_negated %} <span class="badge text-bg-secondary" title="Finding denied by the patient">negated</span>{% endif %}</td><td>{{ e.code_system or '—' }}</td><td><code>{{ e.code or '—' }}</code></td>
+            <td>{{ e.description or '' }}</td><td class="small">{{ e.attribute or '' }}</td>
+            <td>{{ '%.0f'|format(e.confidence * 100) }}%</td>
+          </tr>
+        {% else %}<tr><td colspan="7" class="text-muted">No entities found.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if c.status in ('COMPLETED', 'ERROR') %}
+<form method="post" action="{{ url_for('reports.delete', audio_id=c.audio_id) }}" class="text-end mv-confirm"
+      data-confirm="Permanently delete this consultation, its audio and report?">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete consultation</button>
+</form>
+{% endif %}
+{% elif c.status == 'ERROR' %}
+<form method="post" action="{{ url_for('reports.delete', audio_id=c.audio_id) }}" class="text-end mv-confirm"
+      data-confirm="Permanently delete this failed consultation?">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete consultation</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+/* MediVoice custom styles (Bootstrap 5 is loaded first) */
+:root { --mv-primary: #0d47a1; --mv-primary-2: #1565c0; --mv-bg: #f4f7fb; }
+body { background: var(--mv-bg); min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+.btn-primary { --bs-btn-bg: var(--mv-primary); --bs-btn-border-color: var(--mv-primary);
+  --bs-btn-hover-bg: var(--mv-primary-2); --bs-btn-hover-border-color: var(--mv-primary-2); }
+.btn-outline-primary { --bs-btn-color: var(--mv-primary); --bs-btn-border-color: var(--mv-primary);
+  --bs-btn-hover-bg: var(--mv-primary); --bs-btn-hover-border-color: var(--mv-primary); }
+.nav-pills .nav-link.active { background: var(--mv-primary); }
+.mv-navbar { background: linear-gradient(90deg, var(--mv-primary), var(--mv-primary-2)); }
+
+/* login */
+.mv-login-bg { background: linear-gradient(135deg, #0d47a1 0%, #1976d2 60%, #42a5f5 100%); }
+.mv-login-row { min-height: 80vh; }
+
+/* dashboard */
+.mv-stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center;
+  justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+.mv-dropzone { display: block; border: 2px dashed #9bb7e0; border-radius: 12px; padding: 2rem 1rem;
+  text-align: center; cursor: pointer; background: #f8fbff; transition: .15s; }
+.mv-dropzone:hover, .mv-dropzone.mv-drag { border-color: var(--mv-primary); background: #eaf2ff; }
+.mv-rec-btn { width: 84px; height: 84px; font-size: 2rem; }
+.mv-recording { animation: mv-pulse 1.2s infinite; }
+@keyframes mv-pulse { 0% { box-shadow: 0 0 0 0 rgba(220,53,69,.6); } 70% { box-shadow: 0 0 0 18px rgba(220,53,69,0); } 100% { box-shadow: 0 0 0 0 rgba(220,53,69,0); } }
+.mv-trunc { max-width: 180px; }
+
+/* pipeline tracker */
+.mv-stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+@media (max-width: 768px) { .mv-stages { grid-template-columns: repeat(2, 1fr); } }
+.mv-stage { border: 1px solid #dee2e6; border-radius: 12px; padding: 1rem; text-align: center; background: #fff; }
+.mv-stage-icon { font-size: 1.8rem; color: #adb5bd; }
+.mv-stage.mv-running { border-color: #ffc107; background: #fffbea; }
+.mv-stage.mv-running .mv-stage-icon { color: #f0ad00; animation: mv-blink 1s infinite alternate; }
+.mv-stage.mv-done { border-color: #198754; background: #effaf3; }
+.mv-stage.mv-done .mv-stage-icon { color: #198754; }
+.mv-stage.mv-skipped { opacity: .6; }
+.mv-stage.mv-error { border-color: #dc3545; background: #fdf0f1; }
+.mv-stage.mv-error .mv-stage-icon { color: #dc3545; }
+@keyframes mv-blink { from { opacity: .4; } to { opacity: 1; } }
+
+/* report */
+.mv-report-head { display: flex; justify-content: space-between; align-items: center; color: #fff;
+  background: linear-gradient(90deg, var(--mv-primary), var(--mv-primary-2)); border-radius: 8px; padding: .9rem 1.2rem; }
+.mv-report-brand { font-weight: 700; font-size: 1.1rem; letter-spacing: .03em; }
+.mv-report section { margin-top: 1.1rem; }
+.mv-report h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--mv-primary);
+  background: #e8f0fe; padding: .4rem .7rem; border-radius: 6px; margin-bottom: .6rem; }
+.mv-report thead th { background: var(--mv-primary); color: #fff; font-weight: 600; font-size: .85rem; }
+.mv-reviewed { background: #fff; color: #198754; border-radius: 10px; padding: 0 .5rem; font-weight: 600; }
+.mv-transcript { background: #f8f9fa; border: 1px solid #e3e6ea; border-radius: 8px; padding: 1rem;
+  white-space: pre-wrap; max-height: 420px; overflow: auto; font-size: .92rem; }
+.mv-sign { margin-top: 3rem; text-align: right; }
+.mv-print { background: #fff; }
+
+/* entity category colours */
+.mv-cat-condition { background: #6f42c1; } .mv-cat-symptom { background: #0d6efd; }
+.mv-cat-medication { background: #198754; } .mv-cat-test { background: #fd7e14; }
+.mv-cat-procedure { background: #20c997; } .mv-cat-anatomy { background: #6c757d; }
+.mv-cat-time_expression { background: #adb5bd; } .mv-cat-phi { background: #dc3545; }
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .d-print-none, nav, footer { display: none !important; }
+  .mv-report-head, .mv-report h3, .mv-report thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .mv-report section { break-inside: avoid; }
+}

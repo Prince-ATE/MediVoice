@@ -1,0 +1,10 @@
+body{font-family:"Segoe UI",Arial,sans-serif;color:#212529;margin:0;background:#fff;font-size:14px}
+.container{max-width:900px;margin:0 auto;padding:24px}
+.row{display:flex;flex-wrap:wrap;gap:0 24px}.row>section{flex:1 1 300px}
+.row-cols-2>div,.row-cols-md-3>div{display:inline-block;width:32%;margin-bottom:4px}
+.mv-report-head{display:flex;justify-content:space-between;background:#0d47a1;color:#fff;padding:14px 18px;border-radius:6px}
+.mv-report-brand{font-weight:700;font-size:18px}.text-end{text-align:right}.small{font-size:12px}
+.mv-report section{margin-top:14px}.mv-report h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#0d47a1;background:#e8f0fe;padding:6px 10px;border-radius:4px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #cfd8e3;padding:5px 8px;text-align:left;font-size:13px}th{background:#0d47a1;color:#fff}
+dt{font-weight:600}dd{margin:0 0 6px}code{color:#b02a37}.badge{display:inline-block;background:#ffe69c;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.mv-sign{margin-top:48px;text-align:right}.text-muted{color:#6c757d}.bi{display:none}

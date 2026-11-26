@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MediVoice{% endblock %} | MediVoice Healthcare</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/icons/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if g.user %}
+<nav class="navbar navbar-expand-lg navbar-dark mv-navbar">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-semibold" href="{{ url_for('consultations.dashboard') }}">
+      <i class="bi bi-heart-pulse-fill me-1"></i> MediVoice
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
+            aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'consultations.dashboard' %}active{% endif %}"
+            href="{{ url_for('consultations.dashboard') }}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'reports.history' %}active{% endif %}"
+            href="{{ url_for('reports.history') }}"><i class="bi bi-journal-medical me-1"></i>Reports</a></li>
+        {% if g.user.role == 'admin' %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if request.blueprint == 'admin' %}active{% endif %}" href="#"
+             role="button" data-bs-toggle="dropdown"><i class="bi bi-shield-lock me-1"></i>Administration</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('admin.users') }}"><i class="bi bi-people me-2"></i>Users</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.audit_log') }}"><i class="bi bi-list-check me-2"></i>Audit trail</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.system') }}"><i class="bi bi-gear me-2"></i>System settings</a></li>
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+      <div class="dropdown">
+        <a class="nav-link text-white dropdown-toggle" href="#" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle me-1"></i>{{ g.user.full_name }}
+          <span class="badge bg-light text-primary ms-1 text-uppercase">{{ g.user.role }}</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="{{ url_for('auth.change_password') }}"><i class="bi bi-key me-2"></i>Change password</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Log out</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<main class="{% block main_class %}container-fluid px-4 py-4{% endblock %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+        <i class="bi bi-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} me-2"></i>{{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+{% if g.user %}
+<footer class="text-center text-muted small py-3 border-top bg-white">
+  MediVoice v{{ app_version }} &middot; AI-generated reports must be reviewed by a qualified doctor before clinical use.
+</footer>
+{% endif %}
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

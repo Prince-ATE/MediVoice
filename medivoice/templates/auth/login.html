@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body_class %}mv-login-bg{% endblock %}
+{% block main_class %}container py-5{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center mv-login-row">
+  <div class="col-lg-5 d-none d-lg-block text-white pe-5">
+    <h1 class="display-6 fw-semibold"><i class="bi bi-heart-pulse-fill"></i> MediVoice</h1>
+    <p class="lead">AI-Powered Medical Transcription and Reporting System</p>
+    <ul class="list-unstyled mt-4 opacity-90">
+      <li class="mb-2"><i class="bi bi-mic-fill me-2"></i>Record or upload Hindi consultations</li>
+      <li class="mb-2"><i class="bi bi-translate me-2"></i>Automatic English translation</li>
+      <li class="mb-2"><i class="bi bi-upc-scan me-2"></i>ICD-10-CM and RxNorm coding</li>
+      <li class="mb-2"><i class="bi bi-file-earmark-medical me-2"></i>Structured reports in PDF, JSON and HTML</li>
+      <li class="mb-2"><i class="bi bi-shield-lock me-2"></i>Encrypted storage and full audit trail</li>
+    </ul>
+  </div>
+  <div class="col-md-7 col-lg-4">
+    <div class="card shadow-lg border-0">
+      <div class="card-body p-4 p-md-5">
+        <h2 class="h4 mb-1">Sign in</h2>
+        <p class="text-muted small mb-4">Authorised clinical staff only. All access is logged.</p>
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="email" class="form-label">E-mail</label>
+            <input type="email" class="form-control" id="email" name="email" required autofocus
+                   autocomplete="username" maxlength="120" value="{{ request.form.email or '' }}">
+          </div>
+          <div class="mb-4">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" name="password" required
+                   autocomplete="current-password">
+          </div>
+          <button class="btn btn-primary w-100" type="submit"><i class="bi bi-box-arrow-in-right me-1"></i>Sign in</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

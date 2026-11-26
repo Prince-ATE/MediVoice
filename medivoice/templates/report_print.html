@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MediVoice report {{ c.patient_id }}</title>
+  {% if standalone %}
+  {# downloaded HTML file: embed the styles so it opens correctly anywhere #}
+  <style>{% include "_report_inline.css" %}</style>
+  {% else %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/icons/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% endif %}
+</head>
+<body class="mv-print">
+  <div class="container py-4">
+    {% if not standalone %}
+    <div class="text-end mb-3 d-print-none">
+      <button class="btn btn-primary" id="printNow"><i class="bi bi-printer me-1"></i>Print / Save as PDF</button>
+    </div>
+    {% endif %}
+    {% include "_report_body.html" %}
+    <div class="mv-sign">
+      <div>______________________________</div>
+      <div>Signature &ndash; {{ c.doctor_name }}</div>
+    </div>
+  </div>
+  {% if not standalone %}<script src="{{ url_for('static', filename='js/app.js') }}"></script>{% endif %}
+</body>
+</html>
