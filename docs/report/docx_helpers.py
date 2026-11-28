@@ -129,11 +129,13 @@ class Report:
         if restart_numbering:
             self.set_numbering(sec, fmt)
         self.footer_page_numbers(sec)
+        self._fresh_section = True  # a section break already starts a new page
         return sec
 
     def chapter_heading(self, title, new_page=True):
-        if new_page:
+        if new_page and not getattr(self, "_fresh_section", False):
             self.page_break()
+        self._fresh_section = False
         self.chapter += 1
         self.fig_no = self.tab_no = 0
         return self.doc.add_heading(f"Chapter {self.chapter}  {title}", level=1)
